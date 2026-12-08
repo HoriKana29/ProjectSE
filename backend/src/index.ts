@@ -18,7 +18,7 @@ app.get("/api/health", (_req, res) => {
 });
 
 io.on("connection", (socket) => {
-  socket.emit("welcome", "Backend ส่งข้อความมาถึงหน้าเว็บแล้ว 🎉");
+  socket.emit("welcome", "Backend ส่งข้อความมาถึงหน้าเว็บแล้ว");
 });
 
 httpServer.listen(port, "localhost", () => {

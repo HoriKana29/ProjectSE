@@ -1,29 +1,35 @@
-import { useEffect, useState } from "react";
-import { io } from "socket.io-client";
+import { useState } from "react";
+import { Navigate, Route, Routes } from "react-router";
+import LoginPage from "./pages/LoginPage";
+import DashboardPage from "./pages/DashboardPage";
 
 export default function App() {
-  const [message, setMessage] = useState("กำลังเชื่อมต่อ Backend…");
-
-  useEffect(() => {
-    const socket = io("http://localhost:3000", {
-      autoConnect: false,
-      transports: ["websocket"],
-    });
-
-    socket.on("welcome", (text: string) => setMessage(text));
-    socket.on("connect_error", () => setMessage("เชื่อมต่อ Backend ไม่สำเร็จ"));
-    socket.on("disconnect", () => setMessage("การเชื่อมต่อถูกตัด"));
-    socket.connect();
-
-    return () => {
-      socket.disconnect();
-    };
-  }, []);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   return (
-    <main>
-      <h1>CMU Auth Demo</h1>
-      <p>{message}</p>
-    </main>
+    <Routes>
+      <Route
+        path="/login"
+        element={
+          isLoggedIn
+            ? <Navigate to="/dashboard" replace />
+            : <LoginPage onLogin={() => setIsLoggedIn(true)} />
+        }
+      />
+
+      <Route
+        path="/dashboard"
+        element={
+          isLoggedIn
+            ? <DashboardPage onLogout={() => setIsLoggedIn(false)} />
+            : <Navigate to="/login" replace />
+        }
+      />
+
+      <Route
+        path="*"
+        element={<Navigate to={isLoggedIn ? "/dashboard" : "/login"} replace />}
+      />
+    </Routes>
   );
 }
