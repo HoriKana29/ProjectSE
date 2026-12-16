@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
-import { prisma } from "./config/prisma.js";
+import { prisma } from "../../src/config/prisma.js";
 
 async function main() {
   if (process.env.NODE_ENV !== "development") {

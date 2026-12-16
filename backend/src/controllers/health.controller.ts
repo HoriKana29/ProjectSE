@@ -1,0 +1,19 @@
+import type { Request, Response } from "express";
+import { checkReadiness } from "../services/health.service.js";
+
+export function getHealth(_req: Request, res: Response) {
+  res.status(200).json({
+    status: "ok",
+  });
+}
+
+export async function getReadiness(
+  _req: Request,
+  res: Response
+) {
+  const result = await checkReadiness();
+
+  const statusCode = result.ready ? 200 : 503;
+
+  res.status(statusCode).json(result);
+}

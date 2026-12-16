@@ -1,0 +1,37 @@
+import "dotenv/config";
+import { z } from "zod";
+
+const envSchema = z.object({
+  NODE_ENV: z.enum([
+    "development",
+    "test",
+    "production",
+  ]),
+
+  PORT: z.coerce.number().int().min(1).max(65535),
+
+  FRONTEND_ORIGIN: z.url({
+    protocol: /^https?$/,
+  }).refine(
+    (value) => new URL(value).origin === value,
+    "กรุณาระบุ Origin โดยไม่มี path หรือ / ต่อท้าย"
+  ),
+
+  DATABASE_URL: z.url({
+    protocol: /^postgres(ql)?$/,
+  }),
+});
+
+const result = envSchema.safeParse(process.env);
+
+if (!result.success) {
+  console.error("Invalid environment variables:");
+
+  for (const issue of result.error.issues) {
+    console.error(`- ${issue.path.join(".")}: ${issue.message}`);
+  }
+
+  process.exit(1);
+}
+
+export const env = result.data;
