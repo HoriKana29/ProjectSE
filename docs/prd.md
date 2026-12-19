@@ -1,6 +1,6 @@
 # Product Requirements: Entaneer Mind Friend
 
-Last updated: 16 Dec 2026 · Owner: Product Owner · Client: Entaneer Mind Unit (CMU)
+Last updated: 19 Dec 2026 · Owner: Product Owner · Client: Entaneer Mind Unit (CMU)
 
 ## Product Goal
 
@@ -10,21 +10,22 @@ Last updated: 16 Dec 2026 · Owner: Product Owner · Client: Entaneer Mind Unit 
 
 | Metric | Baseline (today) | Target (by Release 2) | How and when measured |
 | :--- | :--- | :--- | :--- |
-| End-to-End Booking Completion Time | 10-15 minutes (manual booking on chat/Facebook) | *≤ 5 minutes* | Time test by having the counselors and test users during Release 2 demo |
-| Double-Booking & Invalid Cancellation | Occasional slot overlaps and late cancellations in legacy v1 | Zero overlapping bookings and zero invalid cancellations | Automated system tests & manual edge-case test results |
-| Case Transfer & Notification Reliability | Manual handoff with no automated schedule alert. | 100% case history with update permissions, and alerts trigger within 1 minute | System audit logs and end-to-end UAT verification during Sprint 3 & Release 2 review. |
-| Reporting & Case Closure Efficiency | Manual spreadsheet compilation (20-30 minutes per report) | *≤ 30 seconds to generate and export a printable counseling summary report* | Timed user test with Entaneer Mind counselors using sample data in Sprint 4. |
+| End-to-End Booking Completion Time | 10 minutes to check slots and book manually (excluding student reply time) | ≤ 3 minutes per booking | Timed test with counselors and test users during Release 2 demo |
+| Case History Search Time | ~5 minutes to search a student's past record | ≤ 30 seconds to view full case history | Timed test during UAT in Sprint 4 |
+| Double-Booking Prevention | 0 overlaps today (manual tracking) | 0 overlapping bookings after moving online | Automated system tests & manual edge-case test results |
+| Case Transfer & Notification Reliability | Manual handoff with no automated alerts | 100% shared case history and alerts sent within 1 minute | System audit logs and end-to-end UAT verification during Sprint 3 & Release 2 review |
+| Reporting & Dashboard Export | Manual compilation (20–30 minutes per report) | ≤ 30 seconds to filter cases and export CSV | Timed user test with counselors using mock data in Sprint 4 |
 
 ## Epics
 
-* **Client Onboarding & Verification:** CMU Account login, PDPA consent screen, single-use token verification, and intake form.
-* **Room & Schedule Management:** Weekly schedule setup, room/slot publishing, and double-booking lock.
-* **Appointment Booking & Rescheduling:** 1-hour slot booking, rescheduling, policy-based cancellation, and booking status view.
-* **Case Documentation & History:** Post-session notes, centralized case history, and status updates (Active/Follow-up).
-* **User & Role Administration:** Student vs. Counselor roles, token generator, mock seed data & staging setup, and CI pipeline.
-* **Case Transfer & Handover:** Cross-counselor case transfer workflow, history handover, and automatic permission transfer.
-* **Automated Status Notifications:** Email/LINE alerts for confirmation, rescheduling, cancellation, and reminders.
-* **Counseling Analytics & Reports:** Active/completed case counts on dashboard and monthly counseling statistics.
+* **Client Onboarding & Verification:** CMU Account login, PDPA consent screen, counselor-generated random token (no expiry, linked to student), and student profile fields (name, year, major, advisor, phone).
+* **Room & Schedule Management:** Weekly schedule setup, 3 counseling rooms linked to counselors (editable), double-booking lock, and auto-clear expired slots daily.
+* **Appointment Booking & Rescheduling:** 1-hour slot booking (student books directly), flexible rescheduling (anytime), booking status view, and post-session satisfaction survey.
+* **Case Documentation & History:** 1 user = 1 case (reopen if returning), post-session notes & topics, latest revision per session, and manual open/close by counselor.
+* **User & Role Administration:** Role separation: Faculty Counselor (full access) vs. Intern (view & record only), random token generator, developer mock data & staging setup.
+* **Case Transfer & Handover:** Internal transfer (Refer in) and external referral (Refer out to hospital/Sookjai Center with location & reason).
+* **Automated Status Notifications:** CMU Email / Web notifications for confirmation, rescheduling, cancellation, and 1-day-before reminder.
+* **Counseling Analytics & Reports:** Dashboard with filters (new/returning cases, year, major, counselor, topic) and CSV export.
 
 ## Out of scope
 
