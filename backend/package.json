@@ -11,7 +11,8 @@
     "test:crud": "tsx tests/database/test-crud.ts",
     "test:constraints": "tsx tests/database/test-constraints.ts",
     "test:concurrent": "tsx tests/database/test-concurrent.ts",
-    "test:api": "node --import tsx --test tests/api/health.test.ts"
+    "test:api": "node --import tsx --test tests/api/health.test.ts",
+    "test:auth": "node --import tsx --test tests/api/auth.test.ts"
   },
   "keywords": [],
   "author": "",
@@ -20,17 +21,22 @@
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "connect-pg-simple": "^10.0.0",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "google-auth-library": "^11.4.1",
     "helmet": "^9.0.0",
     "pg": "^8.23.1",
     "socket.io": "^4.8.4",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/connect-pg-simple": "^7.0.3",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
+    "@types/express-session": "^1.19.0",
     "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
     "@types/supertest": "^7.2.1",

@@ -3,6 +3,7 @@ import cors from "cors";
 import helmet from "helmet";
 
 import { corsOptions } from "./config/cors.js";
+import { sessionMiddleware } from "./config/session.js";
 
 import router from "./routes/index.js";
 
@@ -16,6 +17,8 @@ app.use(helmet());
 app.use(cors(corsOptions));
 
 app.use(express.json());
+
+app.use(sessionMiddleware);
 
 app.use("/api", router);
 

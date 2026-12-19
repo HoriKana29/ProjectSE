@@ -17,3 +17,14 @@ export async function getReadiness(
 
   res.status(statusCode).json(result);
 }
+
+export function testSession(req: Request, res: Response) {
+  req.session.visitCount =
+    (req.session.visitCount ?? 0) + 1;
+
+  res.status(200).json({
+    message: "Session is working",
+    visitCount: req.session.visitCount,
+    isLoggedIn: Boolean(req.session.userId),
+  });
+}
