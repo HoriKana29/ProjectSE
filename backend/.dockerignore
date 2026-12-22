@@ -1,0 +1,22 @@
+node_modules
+npm-debug.log*
+
+# secrets - ค่า env จริงถูกส่งเข้ามาทาง docker compose ไม่ใช่ฝังใน image
+.env
+.env.*
+!.env.example
+
+# Prisma Client ถูก generate ใหม่ตอน build image เสมอ
+src/generated
+
+dist
+logs
+tests
+
+# เครื่องมือ AI assistant ไม่เกี่ยวกับ runtime
+.agents
+.claude
+.windsurf
+skills-lock.json
+
+*.md

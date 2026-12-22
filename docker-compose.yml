@@ -1,0 +1,101 @@
+name: ${PROJECT_NAME}
+
+services:
+  # ------------------------------------------------------------
+  # PostgreSQL
+  # ------------------------------------------------------------
+  db:
+    image: postgres:18-alpine
+    container_name: ${PROJECT_NAME}-db
+    restart: always
+    volumes:
+      - pf-data:/var/lib/postgresql
+      # สคริปต์ใน _entrypoint จะถูกรันครั้งเดียวตอนสร้าง volume ใหม่เท่านั้น
+      - ./_entrypoint:/docker-entrypoint-initdb.d
+    environment:
+      - TZ=Asia/Bangkok
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_APP_USER=${POSTGRES_APP_USER}
+      - POSTGRES_APP_PASSWORD=${POSTGRES_APP_PASSWORD}
+    ports:
+      # เปิดไว้เพื่อให้ต่อ DBeaver / psql จากเครื่องตัวเองได้ตอน dev
+      - ${POSTGRES_PORT}:5432
+    networks:
+      - pf-net
+    healthcheck:
+      # pg_isready บอกแค่ว่าพอร์ตเปิด ส่วน psql SELECT 1 ยืนยันว่า
+      # ช่วง init ชั่วคราวจบแล้วจริง ๆ และ _entrypoint/init.sh รันเสร็จแล้ว
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB} && PGPASSWORD=${POSTGRES_PASSWORD} psql -U ${POSTGRES_USER} -d ${POSTGRES_DB} -c 'SELECT 1;'"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # ------------------------------------------------------------
+  # Backend (Express + Prisma + Socket.IO)
+  # ------------------------------------------------------------
+  backend:
+    image: ${BACKEND_IMAGE_NAME}
+    container_name: ${PROJECT_NAME}-backend
+    restart: always
+    depends_on:
+      db:
+        # รอจน healthcheck ผ่าน ไม่ใช่แค่ container start
+        condition: service_healthy
+    ports:
+      # เปิดไว้เพื่อยิง API ตรงตอน dev เช่น http://localhost:5001/api/health
+      - ${BACKEND_PORT}:3000
+    networks:
+      - pf-net
+    volumes:
+      - ./logs:/app/logs
+    environment:
+      - TZ=Asia/Bangkok
+      - NODE_ENV=${NODE_ENV}
+      # พอร์ตภายใน container คงที่ที่ 3000 ส่วนพอร์ตฝั่ง host คุมด้วย BACKEND_PORT
+      - PORT=3000
+      # ต่อ db ด้วยชื่อ service "db" และพอร์ต 5432 ซึ่งเป็นพอร์ตภายใน network
+      # ไม่ใช่ POSTGRES_PORT ที่เป็นพอร์ตฝั่ง host
+      - DATABASE_URL=postgresql://${POSTGRES_APP_USER}:${POSTGRES_APP_PASSWORD}@db:5432/${POSTGRES_DB}
+      - FRONTEND_ORIGIN=${PUBLIC_ORIGIN}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
+      - GOOGLE_REDIRECT_URI=${PUBLIC_ORIGIN}/api/auth/google/callback
+      - SESSION_SECRET=${SESSION_SECRET}
+      - SESSION_MAX_AGE=${SESSION_MAX_AGE}
+      - SESSION_COOKIE_NAME=${SESSION_COOKIE_NAME}
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+
+  # ------------------------------------------------------------
+  # Frontend (Vite build เสิร์ฟด้วย nginx + reverse proxy ไป backend)
+  # ------------------------------------------------------------
+  frontend:
+    image: ${FRONTEND_IMAGE_NAME}
+    container_name: ${PROJECT_NAME}-frontend
+    restart: always
+    depends_on:
+      - backend
+    ports:
+      - ${FRONTEND_PORT}:6000
+    networks:
+      - pf-net
+    environment:
+      - TZ=Asia/Bangkok
+      # nginx จะ proxy /api/ และ /socket.io/ ไปที่นี่
+      - NGINX_PROXY=http://backend:3000
+      # จำกัดให้ envsubst แทนที่เฉพาะตัวแปรนี้ ไม่ไปยุ่งกับ $uri $host ของ nginx
+      - NGINX_ENVSUBST_FILTER=NGINX_PROXY
+
+volumes:
+  pf-data:
+    name: ${PROJECT_NAME}-pf-data
+
+networks:
+  pf-net:
+    name: ${PROJECT_NAME}-pf-net

@@ -1,0 +1,77 @@
+# ไฟล์นี้เป็น template ตอน container เริ่มทำงาน ${NGINX_PROXY} จะถูกแทนด้วยค่าจริง
+# ส่วนตัวแปรของ nginx เอง ($uri, $host, $http_upgrade, ...) จะไม่ถูกแตะ
+# เพราะตั้ง NGINX_ENVSUBST_FILTER=NGINX_PROXY ไว้ใน Dockerfile
+
+server {
+    listen 6000;
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # ขนาด body เผื่อการอัปโหลดรูป counselor ในอนาคต
+    client_max_body_size 10m;
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+    gzip_min_length 1024;
+
+    # ------------------------------------------------------------
+    # REST API -> backend
+    # proxy_pass ไม่มี path ต่อท้าย nginx จึงส่ง URI เดิมไปทั้งก้อน
+    # /api/health จะไปถึง backend เป็น /api/health ตรงกับที่ Express mount router ไว้
+    # ------------------------------------------------------------
+    location /api/ {
+        proxy_pass ${NGINX_PROXY};
+        proxy_http_version 1.1;
+
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        # backend ตรวจ CORS และ socket.io ตรวจ allowRequest จาก header นี้
+        # ค่าต้องตรงกับ FRONTEND_ORIGIN ใน .env
+        proxy_set_header Origin            $http_origin;
+
+        # OAuth redirect ต้องไม่ถูก nginx เขียนทับ
+        proxy_redirect off;
+    }
+
+    # ------------------------------------------------------------
+    # Socket.IO -> backend (ต้องมี header upgrade ไม่งั้น WebSocket ต่อไม่ติด)
+    # frontend ตั้ง transports: ["websocket"] จึงไม่มี fallback เป็น polling
+    # ------------------------------------------------------------
+    location /socket.io/ {
+        proxy_pass ${NGINX_PROXY};
+        proxy_http_version 1.1;
+
+        proxy_set_header Upgrade           $http_upgrade;
+        proxy_set_header Connection        "upgrade";
+
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Origin            $http_origin;
+
+        # กัน nginx ตัดการเชื่อมต่อที่เงียบอยู่ระหว่าง ping interval
+        proxy_read_timeout 600s;
+        proxy_send_timeout 600s;
+    }
+
+    # ------------------------------------------------------------
+    # SPA fallback - react-router ใช้ BrowserRouter
+    # ถ้าไม่มีบรรทัดนี้ การ refresh ที่ /dashboard จะได้ 404 จาก nginx
+    # ------------------------------------------------------------
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    # ไฟล์ที่ Vite ใส่ hash ในชื่อแล้ว cache ยาว ๆ ได้ปลอดภัย
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        try_files $uri =404;
+    }
+}

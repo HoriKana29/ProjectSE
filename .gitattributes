@@ -1,0 +1,8 @@
+# บังคับ LF สำหรับไฟล์ที่ต้องรันใน container
+# ถ้าเป็น CRLF จาก Windows จะขึ้น error "no such file or directory"
+# หรือ "\r: command not found" ตอน container เริ่มทำงาน
+*.sh            text eol=lf
+Dockerfile      text eol=lf
+*.template      text eol=lf
+docker-compose.yml text eol=lf
+.env.example    text eol=lf
