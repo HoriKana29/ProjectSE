@@ -146,3 +146,26 @@ npm run dev
 ```
 
 **หมายเหตุ:** ต้องเปิด Backend และ Frontend แยกกันคนละ Terminal เพื่อให้ทั้งสองส่วนทำงานพร้อมกัน
+
+Frontend เรียก Backend ผ่าน path แบบ relative (`/api`, `/socket.io`) โดยมี Vite dev server
+เป็นคน proxy ไปที่ `http://localhost:3000` ให้ (ตั้งค่าไว้ใน `frontend/vite.config.ts`)
+จึงไม่ต้องตั้งค่า URL ของ Backend เพิ่มในฝั่ง Frontend
+
+---
+
+## 5. Deployment
+
+การนำขึ้นเซิร์ฟเวอร์ใช้ Docker โดยมี 3 container คือ `frontend` (nginx), `backend` และ `db` (PostgreSQL)
+
+รันทั้ง stack บนเครื่องตัวเอง:
+
+```bash
+cp .env.example .env
+# เติม POSTGRES_PASSWORD, POSTGRES_APP_PASSWORD, SESSION_SECRET ใน .env ก่อน
+docker compose up -d --force-recreate
+```
+
+เปิด http://localhost:3001
+
+ขั้นตอน deploy ขึ้นเซิร์ฟเวอร์ การตั้งค่า GitHub Actions และรายการที่ยังค้างอยู่
+อยู่ใน [docs/DEPLOY.md](docs/DEPLOY.md)

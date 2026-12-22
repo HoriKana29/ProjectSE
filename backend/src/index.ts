@@ -26,8 +26,11 @@ io.on("connection", (socket) => {
   );
 });
 
-httpServer.listen(env.PORT, "localhost", () => {
+// ต้อง bind 0.0.0.0 ไม่ใช่ "localhost"
+// เพราะใน container คำว่า localhost คือ loopback ของตัว container เอง
+// nginx จาก frontend container จะต่อเข้ามาไม่ได้เลย
+httpServer.listen(env.PORT, "0.0.0.0", () => {
   console.log(
-    `Backend running at http://localhost:${env.PORT}`
+    `Backend listening on port ${env.PORT}`
   );
 });

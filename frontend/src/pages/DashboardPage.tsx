@@ -9,7 +9,12 @@ export default function DashboardPage({ onLogout }: DashboardPageProps) {
   const [message, setMessage] = useState("กำลังเชื่อมต่อ Backend…");
 
   useEffect(() => {
-    const socket = io("http://localhost:3000", {
+    // ไม่ระบุ URL = ต่อกลับไปที่ origin เดียวกับหน้าเว็บ
+    // ตอน dev  : Vite dev server proxy /socket.io ไป http://localhost:3000 ให้
+    // ตอน deploy: nginx ใน frontend container proxy ไป backend ให้
+    // ห้าม hardcode URL เพราะ Vite ฝังค่าลงไฟล์ JS ตอน build แก้ทีหลังไม่ได้
+    const socket = io({
+      path: "/socket.io",
       autoConnect: false,
       transports: ["websocket"],
     });
