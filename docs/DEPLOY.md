@@ -106,7 +106,7 @@ nano .env
 | `POSTGRES_PASSWORD` | `openssl rand -hex 16` |
 | `POSTGRES_APP_PASSWORD` | `openssl rand -hex 16` |
 | `SESSION_SECRET` | `openssl rand -hex 64` (ต้องได้ hex 128 ตัวพอดี) |
-| `PUBLIC_ORIGIN` | `http://<ip-หรือโดเมนของ VM>:6001` |
+| `PUBLIC_ORIGIN` | `https://se01.cpecmu.com` (ต้องเป็น https ไม่มีพอร์ต ไม่มี `/` ท้าย) |
 
 > **ระวังเรื่องรหัสผ่าน** ใช้เฉพาะ `A-Z a-z 0-9` เท่านั้น
 > เพราะ `POSTGRES_APP_PASSWORD` ถูกนำไปต่อเป็น `DATABASE_URL`
@@ -187,15 +187,20 @@ docker compose down -v   # ระวัง คำสั่งนี้ลบข�
 docker compose up -d
 ```
 
-**WebSocket ต่อไม่ติด** — เช็คว่า `PUBLIC_ORIGIN` ตรงกับ URL ที่ใช้จริง
+**WebSocket ต่อไม่ติด (หน้า Dashboard ขึ้น "เชื่อมต่อ Backend ไม่สำเร็จ")** — เช็คว่า `PUBLIC_ORIGIN` ตรงกับ URL ที่ใช้จริง
 `backend/src/index.ts` มี `allowRequest` ที่เทียบ header `Origin`
 กับ `FRONTEND_ORIGIN` แบบตรงตัว ถ้าไม่ตรงจะได้ HTTP 400 แทน 101
+ใน `docker compose logs frontend` จะเห็นบรรทัด `GET /socket.io/... 400 9`
+(9 ไบต์คือข้อความ `Forbidden`) สาเหตุที่เคยเจอคือใส่ `http://` แต่ browser เปิดเป็น `https://`
 
 ---
 
 ## 6. สิ่งที่ยังค้างอยู่
 
 ### 6.1 ย้ายไป HTTPS
+
+มอมี HTTPS ครอบหน้า `se01.cpecmu.com` อยู่แล้ว (proxy ของมอรับ https แล้วส่งต่อเป็น http
+มาที่พอร์ต 6001 ของ VM) ข้อ 2 ด้านล่างจึงทำแล้ว เหลือข้อ 1 และ 3
 
 ตอนนี้ `.env.example` ตั้ง `NODE_ENV=development` ไว้ชั่วคราว
 เพราะ `backend/src/config/session.ts` ตั้ง `secure: env.NODE_ENV === "production"`

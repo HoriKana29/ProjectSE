@@ -219,7 +219,8 @@ docker compose up -d
 | `no matching manifest` ตอน pull | image build บนสถาปัตยกรรมที่ไม่ตรงกับ VM | เช็ก `uname -m` ถ้าเป็น `aarch64` ต้องเปิด `platforms: linux/amd64,linux/arm64` ใน workflow |
 | `denied` / `unauthorized` ตอน pull | repo บน Docker Hub เป็น private | ตั้งเป็น public หรือ `docker login` บน VM |
 | เข้าโดเมนไม่ได้แต่ `curl localhost:6001` ผ่าน | proxy หรือ DNS ของมอ | ไม่เกี่ยวกับโค้ด ติดต่อผู้ดูแลเซิร์ฟเวอร์ |
-| ล็อกอิน Google ไม่ได้ | Google ไม่รับ redirect แบบ `http://` | รอ HTTPS หรือ CMU OAuth |
+| Dashboard ขึ้น "เชื่อมต่อ Backend ไม่สำเร็จ" | `PUBLIC_ORIGIN` ไม่ตรงกับ URL ใน browser (มักเป็น http กับ https) | ตั้ง `PUBLIC_ORIGIN=https://se01.cpecmu.com` แล้ว `up -d --force-recreate` |
+| ล็อกอิน Google ไม่ได้ (`redirect_uri_mismatch`) | ยังไม่ได้เพิ่ม redirect URI ใน Google Cloud Console | เพิ่ม `https://se01.cpecmu.com/api/auth/google/callback` |
 
 ## คำสั่งที่ใช้บ่อย
 
