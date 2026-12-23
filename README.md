@@ -165,7 +165,7 @@ cp .env.example .env
 docker compose up -d --force-recreate
 ```
 
-เปิด http://localhost:3001
+เปิด http://localhost:6001
 
 ขั้นตอน deploy ขึ้นเซิร์ฟเวอร์ การตั้งค่า GitHub Actions และรายการที่ยังค้างอยู่
 อยู่ใน [docs/DEPLOY.md](docs/DEPLOY.md)

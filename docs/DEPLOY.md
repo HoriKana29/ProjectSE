@@ -12,15 +12,15 @@
 
 ```
                       ┌──────────────── VM ของมอ ────────────────┐
-  browser ──:3001──►  │  frontend (nginx)                        │
+  browser ──:6001──►  │  frontend (nginx)                        │
                       │    /            → ไฟล์ static จาก Vite    │
                       │    /api/        → proxy ─┐               │
                       │    /socket.io/  → proxy ─┤               │
                       │                          ▼               │
-          (dev):5001──►  backend (Express + Prisma + Socket.IO)   │
+          (dev):3001──►  backend (Express + Prisma + Socket.IO)   │
                       │                          │               │
                       │                          ▼               │
-          (dev):6001──►  db (PostgreSQL 18)                       │
+          (dev):5001──►  db (PostgreSQL 18)                       │
                       └──────────────────────────────────────────┘
 ```
 
@@ -106,7 +106,7 @@ nano .env
 | `POSTGRES_PASSWORD` | `openssl rand -hex 16` |
 | `POSTGRES_APP_PASSWORD` | `openssl rand -hex 16` |
 | `SESSION_SECRET` | `openssl rand -hex 64` (ต้องได้ hex 128 ตัวพอดี) |
-| `PUBLIC_ORIGIN` | `http://<ip-หรือโดเมนของ VM>:3001` |
+| `PUBLIC_ORIGIN` | `http://<ip-หรือโดเมนของ VM>:6001` |
 
 > **ระวังเรื่องรหัสผ่าน** ใช้เฉพาะ `A-Z a-z 0-9` เท่านั้น
 > เพราะ `POSTGRES_APP_PASSWORD` ถูกนำไปต่อเป็น `DATABASE_URL`
@@ -149,12 +149,12 @@ compose จะทำตามลำดับนี้
 ```bash
 docker compose ps
 docker compose logs -f backend
-curl http://localhost:3001/api/health        # คาดหวัง {"status":"ok"}
-curl http://localhost:3001/api/health/ready  # คาดหวัง {"ready":true,"database":"connected"}
+curl http://localhost:6001/api/health        # คาดหวัง {"status":"ok"}
+curl http://localhost:6001/api/health/ready  # คาดหวัง {"ready":true,"database":"connected"}
 cat logs/migration.log
 ```
 
-จากนั้นเปิด browser ไปที่ `http://<ip-ของ VM>:3001`
+จากนั้นเปิด browser ไปที่ `http://<ip-ของ VM>:6001`
 
 ### 4.6 อัปเดตเวอร์ชันใหม่
 
@@ -163,12 +163,14 @@ docker compose pull
 docker compose up -d
 ```
 
+ขั้นตอนเต็ม การสำรองข้อมูล และการย้อนกลับเวอร์ชัน ดูที่ [UPDATE.md](UPDATE.md)
+
 ---
 
 ## 5. จุดที่พลาดกันบ่อย
 
-**เข้าเว็บไม่ได้เลย** — ตรวจว่า firewall ของ VM เปิดพอร์ต 3001 แล้วหรือยัง
-และ `docker compose ps` ต้องเห็น `0.0.0.0:3001->6000/tcp`
+**เข้าเว็บไม่ได้เลย** — ตรวจว่า firewall ของ VM เปิดพอร์ต 6001 แล้วหรือยัง
+และ `docker compose ps` ต้องเห็น `0.0.0.0:6001->6000/tcp`
 
 **`backend` restart วนไม่หยุด** — เกือบทุกครั้งคือ env ผิดรูปแบบ
 ดูข้อความจาก `docker compose logs backend` มันจะไล่บอกเป็นรายตัวแปร
@@ -220,7 +222,7 @@ browser จะไม่ส่ง session cookie กลับมา ล็อก�
 
 ### 6.2 เปิดพอร์ต backend และ db ออกนอก
 
-ตอนนี้เปิด `5001` และ `6001` ไว้เพื่อความสะดวกในการ dev
+ตอนนี้เปิด `3001` และ `5001` ไว้เพื่อความสะดวกในการ dev
 ซึ่งต่างจากแม่แบบของอาจารย์ที่ไม่เปิดทั้งคู่
 
 การเปิดพอร์ตฐานข้อมูลออกอินเทอร์เน็ตเป็นความเสี่ยงจริง
@@ -230,7 +232,7 @@ browser จะไม่ส่ง session cookie กลับมา ล็อก�
 ถ้ายังอยากต่อฐานข้อมูลจากเครื่องตัวเองโดยไม่เปิดพอร์ต ใช้ SSH tunnel แทน
 
 ```bash
-ssh -L 6001:localhost:6001 <user>@<server>
+ssh -L 5001:localhost:5001 <user>@<server>
 ```
 
 ### 6.3 Google OAuth

@@ -44,7 +44,7 @@ services:
         # รอจน healthcheck ผ่าน ไม่ใช่แค่ container start
         condition: service_healthy
     ports:
-      # เปิดไว้เพื่อยิง API ตรงตอน dev เช่น http://localhost:5001/api/health
+      # เปิดไว้เพื่อยิง API ตรงตอน dev เช่น http://localhost:3001/api/health
       - ${BACKEND_PORT}:3000
     networks:
       - pf-net
