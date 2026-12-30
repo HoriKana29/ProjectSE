@@ -1,6 +1,6 @@
 # Product Requirements: Entaneer Mind Friend
 
-Last updated: 19 Dec 2026 · Owner: Product Owner · Client: Entaneer Mind Unit (CMU)
+Last updated: 27 Dec 2026 · Owner: Product Owner · Client: Entaneer Mind Unit (CMU)
 
 ## Product Goal
 
@@ -10,7 +10,7 @@ Last updated: 19 Dec 2026 · Owner: Product Owner · Client: Entaneer Mind Unit 
 
 | Metric | Baseline (today) | Target (by Release 2) | How and when measured |
 | :--- | :--- | :--- | :--- |
-| End-to-End Booking Completion Time | 10 minutes to check slots and book manually (excluding student reply time) | ≤ 3 minutes per booking | Timed test with counselors and test users during Release 2 demo |
+| End-to-End Booking Completion Time | 10 minutes to check slots and book manually (excluding student reply time) | ≤ 5 minutes per booking | Timed test with counselors and test users during Release 2 demo |
 | Case History Search Time | ~5 minutes to search a student's past record | ≤ 30 seconds to view full case history | Timed test during UAT in Sprint 4 |
 | Double-Booking Prevention | 0 overlaps today (manual tracking) | 0 overlapping bookings after moving online | Automated system tests & manual edge-case test results |
 | Case Transfer & Notification Reliability | Manual handoff with no automated alerts | 100% shared case history and alerts sent within 1 minute | System audit logs and end-to-end UAT verification during Sprint 3 & Release 2 review |
